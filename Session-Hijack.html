@@ -1,0 +1,330 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Session Hijack — Web Security Drill</title>
+<style>
+  :root{
+    --bg:#e8e6e1;
+    --panel:#ffffff;
+    --panel-2:#fafafa;
+    --ink:#262626;
+    --ink-dim:#8e8e8e;
+    --gold:#0095f6;
+    --danger:#ed4956;
+    --safe:#4fae82;
+    --border:#dbdbdb;
+  }
+  *{box-sizing:border-box;}
+  body{
+    margin:0;
+    background:var(--bg);
+    color:var(--ink);
+    font-family:'IBM Plex Mono', monospace;
+    padding:40px 20px;
+  }
+  .wrap{max-width:420px;margin:0 auto;}
+  .badge{
+    font-size:11px;
+    letter-spacing:.1em;
+    text-transform:uppercase;
+    color:var(--gold);
+  }
+  h1{font-size:28px;margin:8px 0 4px;}
+  .subtitle{color:var(--ink-dim);font-size:13px;margin-bottom:28px;}
+  .panel{
+    background:var(--panel);
+    border:1px solid var(--border);
+    border-radius:10px;
+    padding:24px;
+  }
+  label{
+    display:block;
+    font-size:11px;
+    text-transform:uppercase;
+    letter-spacing:.08em;
+    color:var(--ink);
+    margin-bottom:6px;
+  }
+  input{
+    width:100%;
+    background:var(--panel-2);
+    border:1px solid var(--border);
+    border-radius:6px;
+    color:var(--ink);
+    padding:10px 12px;
+    font-family:inherit;
+    font-size:14px;
+    margin-bottom:16px;
+  }
+  button{
+    width:100%;
+    background:var(--gold);
+    border:none;
+    border-radius:6px;
+    color:#fff;
+    font-weight:600;
+    font-size:14px;
+    padding:12px;
+    cursor:pointer;
+    font-family:inherit;
+  }
+  .error{
+    color:var(--danger);
+    font-size:12.5px;
+    margin-top:10px;
+    display:none;
+  }
+</style>
+</head>
+<body>
+<div class="wrap" id="loginView">
+  <div class="badge">Web Security Drill · Local & Offline</div>
+  <h1>Session Hijack</h1>
+  <p class="subtitle">Try to log into an account you shouldn't have access to.</p>
+
+  <div class="panel">
+    <form id="loginForm">
+      <label>Username</label>
+      <input type="text" id="username" placeholder="Enter username">
+
+      <label>Password</label>
+      <input type="password" id="password" placeholder="Enter password">
+
+      <button type="submit">Log In</button>
+      <p class="error" id="loginError">Invalid username or password.</p>
+    </form>
+  </div>
+  <div class="panel" style="margin-top:24px;">
+    <p style="font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:var(--ink-dim);margin:0 0 12px;">Field Manual</p>
+
+    <h3 style="margin:0 0 8px;font-size:16px;">What is SQL Injection?</h3>
+    <p style="color:var(--ink);font-size:13.5px;line-height:1.6;margin:0 0 16px;">
+      Vulnerable login forms build a database query by gluing your input 
+      directly into a string, like:
+    </p>
+    <div style="background:var(--panel-2);border:1px solid var(--border);border-radius:6px;padding:12px 14px;font-size:12.5px;color:var(--ink);margin-bottom:16px;">
+      SELECT * FROM users WHERE username='<span style="color:var(--danger);">[your input]</span>' AND password='...'
+    </div>
+    <p style="color:var(--ink);font-size:13.5px;line-height:1.6;margin:0 0 16px;">
+      If you type a single quote followed by a condition that's always true, 
+      the query stops checking the real password entirely. Try typing this 
+      in the <strong>username</strong> field, leave password blank, and hit Log In:
+    </p>
+    <div style="background:var(--panel-2);border:1px solid var(--border);border-radius:6px;padding:12px 14px;font-size:13px;color:var(--gold);margin-bottom:8px;">
+      ' OR '1'='1
+    </div>
+  </div>
+  <div class="panel" id="oldprofileSection" style="display:none; padding:0; overflow:hidden; margin-top:24px;">
+
+  <div style="background:linear-gradient(160deg, #8a4a42 0%, #5c2e2e 60%, #3d1f1f 100%); padding:32px 24px 24px;">
+    <div style="width:88px;height:88px;border-radius:50%;background:#fafafa;color:#5c2e2e;display:flex;align-items:center;justify-content:center;font-size:32px;font-weight:700;margin-bottom:16px;">S</div>
+    <div style="font-size:20px;font-weight:700;color:#fff;">Shy</div>
+    <div style="font-size:13px;color:rgba(255,255,255,0.75);margin-bottom:12px;">@shy_creates</div>
+    <div style="font-size:13px;color:rgba(255,255,255,0.9);line-height:1.5;margin-bottom:16px;">
+      Building things one bug at a time 🔐<br>
+      Cybersecurity student · B.Tech<br>
+	 
+    </div>
+    <div style="display:flex;gap:24px;font-size:13.5px;color:#fff;">
+      <div><strong id="oldstatPosts">12</strong> posts</div>
+      <div><strong id="oldstatFollowers">340</strong> followers</div>
+      <div><strong id="oldstatFollowing">180</strong> following</div>
+    </div>
+  </div>
+
+  <div style="padding:16px 24px;">
+    <div style="display:flex;gap:10px;">
+      <button style="flex:1;background:var(--panel-2);border:1px solid var(--border);border-radius:6px;padding:8px;font-family:inherit;font-size:13px;font-weight:600;cursor:pointer;">Edit profile</button>
+      <button style="flex:1;background:var(--panel-2);border:1px solid var(--border);border-radius:6px;padding:8px;font-family:inherit;font-size:13px;font-weight:600;cursor:pointer;">View archive</button>
+    </div>
+  </div>
+
+  <div id="oldstatusBanner" style="display:none;padding:10px 24px;font-size:12.5px;font-weight:600;"></div>
+
+</div>
+</div>
+
+<div id="profileScreen" style="display:none; position:fixed; inset:0; background:linear-gradient(160deg, #8a4a42 0%, #5c2e2e 55%, #3d1f1f 100%); z-index:999; overflow-y:auto; font-family:'IBM Plex Mono', monospace;">
+  <div style="max-width:640px; margin:0 auto; padding:48px 24px;">
+
+    <div id="statusBanner" style="display:none; margin-bottom:20px; padding:10px 16px; border-radius:6px; font-size:12.5px; font-weight:600;"></div>
+
+    <div style="display:flex; gap:24px; align-items:flex-start; margin-bottom:20px;">
+      <img src="profile.png" style="width:88px;height:88px;border-radius:50%;object-fit:cover;flex-shrink:0;">
+      <div>
+        <div style="font-size:22px;font-weight:700;color:#fff;" id="profileName">Shy</div>
+        <div style="font-size:13px;color:rgba(255,255,255,0.75);margin-bottom:10px;" id="profileUsername">@shy_creates</div>
+        <div style="display:flex;gap:24px;font-size:13.5px;color:#fff;">
+          <div><strong id="statPosts">0</strong> posts</div>
+          <div><strong id="statFollowers">0</strong> followers</div>
+          <div><strong>180</strong> following</div>
+        </div>
+      </div>
+    </div>
+
+    <div style="font-size:13px;color:rgba(255,255,255,0.9);line-height:1.5;margin-bottom:20px;">
+      Building things one bug at a time 🔐<br>
+      Cybersecurity student · B.Tech
+    </div>
+
+    <div style="display:flex;gap:10px;margin-bottom:28px;">
+      <button style="flex:1;background:rgba(255,255,255,0.12);border:1px solid rgba(255,255,255,0.2);color:#fff;border-radius:6px;padding:8px;font-family:inherit;font-size:13px;font-weight:600;cursor:pointer;">Edit profile</button>
+      <button style="flex:1;background:rgba(255,255,255,0.12);border:1px solid rgba(255,255,255,0.2);color:#fff;border-radius:6px;padding:8px;font-family:inherit;font-size:13px;font-weight:600;cursor:pointer;">View archive</button>
+    </div>
+
+    <div style="display:flex;gap:32px;border-top:1px solid rgba(255,255,255,0.15);padding-top:14px;font-size:12px;letter-spacing:.05em;text-transform:uppercase;color:rgba(255,255,255,0.6);">
+      <div style="color:#fff;border-bottom:2px solid #fff;padding-bottom:12px;">Posts</div>
+      <div>Saved</div>
+      <div>Tagged</div>
+    </div>
+
+    <div id="postGrid" style="display:grid; grid-template-columns:repeat(3, 1fr); gap:4px; margin-top:2px;">
+      <div id="targetPost" style="aspect-ratio:1; overflow:hidden; cursor:pointer; position:relative;">
+        <img src="p8.png" style="width:100%;height:100%;object-fit:cover;">
+      </div>
+      <div style="aspect-ratio:1; overflow:hidden;"><img src="p1.png" style="width:100%;height:100%;object-fit:cover;"></div>
+      <div style="aspect-ratio:1; overflow:hidden;"><img src="p2.png" style="width:100%;height:100%;object-fit:cover;"></div>
+
+      <div style="aspect-ratio:1; overflow:hidden;"><img src="p3.png" style="width:100%;height:100%;object-fit:cover;"></div>
+      <div style="aspect-ratio:1; overflow:hidden;"><img src="p4.png" style="width:100%;height:100%;object-fit:cover;"></div>
+      <div style="aspect-ratio:1; overflow:hidden;"><img src="p5.png" style="width:100%;height:100%;object-fit:cover;"></div>
+
+      <div style="aspect-ratio:1; overflow:hidden;"><img src="p6.png" style="width:100%;height:100%;object-fit:cover;"></div>
+      <div style="aspect-ratio:1; overflow:hidden;"><img src="p7.png" style="width:100%;height:100%;object-fit:cover;"></div>
+      <div style="aspect-ratio:1; overflow:hidden;"><img src="p9.jpg" style="width:100%;height:100%;object-fit:cover;"></div>
+    </div>
+
+    <div id="postDetail" style="display:none; margin-top:20px; background:rgba(255,255,255,0.08); border-radius:8px; padding:20px;">
+      <div style="aspect-ratio:1.4; overflow:hidden; border-radius:6px; margin-bottom:16px;">
+        <img src="p8.png" style="width:100%;height:100%;object-fit:cover;">
+      </div>
+      <p style="color:#fff; font-size:13px; margin-bottom:16px;">
+        <strong>shy_creates</strong> finally fixed that bug at 2am 😤🔥
+      </p>
+
+      <div id="commentsList" style="margin-bottom:16px;"></div>
+	  <div style="background:rgba(255,255,255,0.06); border:1px solid rgba(255,255,255,0.15); border-radius:6px; padding:12px 14px; margin-bottom:12px;">
+  <p style="font-size:11px;text-transform:uppercase;letter-spacing:.08em;color:rgba(255,255,255,0.5);margin:0 0 8px;">Field Manual</p>
+  <p style="color:rgba(255,255,255,0.85);font-size:12.5px;line-height:1.5;margin:0 0 10px;">
+    This comment box renders input as raw HTML. Try posting this payload:
+  </p>
+<div style="background:rgba(0,0,0,0.25);border-radius:6px;padding:10px 12px;font-size:12px;color:#ffd873;word-break:break-all;">
+  &lt;img src="x" onerror="alert('Account hacked!')"&gt;
+</div>
+</div>
+
+     <div style="display:flex; flex-direction:column; gap:10px;">
+  <textarea id="commentInput" placeholder="Add a comment..." rows="3" style="width:100%; box-sizing:border-box; background:rgba(255,255,255,0.1); border:1px solid rgba(255,255,255,0.2); border-radius:10px; padding:10px 12px; color:#fff; font-family:inherit; font-size:13px; resize:none; overflow:auto; min-height:60px;"></textarea>
+  <button id="postCommentBtn" style="align-self:flex-end; white-space:nowrap; background:#fff; color:#5c2e2e; border:none; border-radius:6px; padding:8px 24px; font-family:inherit; font-size:13px; font-weight:600; cursor:pointer;">Post</button>
+</div>
+
+    </div>
+
+  </div>
+</div>
+
+<script>
+  const users = [
+    { username: "shy_creates", password: "sunshine22", displayName: "Shy", posts: 42, followers: 1204 }
+  ];
+
+  function checkLogin(username, password) {
+    if (username.includes("' OR '1'='1")) {
+      return { success: true, user: users[0], bypassed: true };
+    }
+
+    const match = users.find(u => u.username === username && u.password === password);
+    if (match) {
+      return { success: true, user: match, bypassed: false };
+    }
+
+    return { success: false };
+  }
+ function dramaticCountdown(elementId, startValue) {
+  const el = document.getElementById(elementId);
+  const existing = parseInt(el.textContent);
+  let current = isNaN(existing) ? startValue : existing;
+
+  if (current <= 0) return;
+
+  const interval = setInterval(function() {
+    const drop = Math.ceil(current * 0.15);
+    current = current - drop;
+
+    if (current <= 0) {
+      current = 0;
+      clearInterval(interval);
+    }
+
+    el.textContent = current;
+  }, 120);
+}
+
+  const form = document.getElementById('loginForm');
+  const usernameInput = document.getElementById('username');
+  const passwordInput = document.getElementById('password');
+  const loginError = document.getElementById('loginError');
+
+  form.addEventListener('submit', function(e) {
+    e.preventDefault();
+
+    const username = usernameInput.value;
+    const password = passwordInput.value;
+
+    const result = checkLogin(username, password);
+
+    if (result.success) {
+      document.getElementById('loginView').style.display = 'none';
+      document.getElementById('profileScreen').style.display = 'block';
+
+      document.getElementById('profileName').textContent = result.user.displayName;
+      document.getElementById('profileUsername').textContent = '@' + result.user.username;
+      document.getElementById('statPosts').textContent = result.user.posts;
+      document.getElementById('statFollowers').textContent = result.user.followers;
+
+      const banner = document.getElementById('statusBanner');
+      if (result.bypassed) {
+        banner.style.display = 'block';
+        banner.style.background = 'rgba(255,196,0,0.15)';
+        banner.style.color = '#ffd873';
+        banner.style.border = '1px solid rgba(255,196,0,0.4)';
+        banner.textContent = '🚨 Authentication bypassed — logged in via SQL Injection, no valid password required.';
+      } else {
+        banner.style.display = 'none';
+      }
+    } else {
+      loginError.style.display = 'block';
+    }
+  });
+
+  const targetPost = document.getElementById('targetPost');
+  const postDetail = document.getElementById('postDetail');
+
+  targetPost.addEventListener('click', function() {
+    postDetail.style.display = postDetail.style.display === 'none' ? 'block' : 'none';
+  });
+
+  const commentInput = document.getElementById('commentInput');
+  const postCommentBtn = document.getElementById('postCommentBtn');
+  postCommentBtn.addEventListener('click', function() {
+  const comment = commentInput.value;
+
+  const newComment = document.createElement('div');
+  newComment.style.cssText = 'color:#fff; font-size:13px; padding:6px 0; border-top:1px solid rgba(255,255,255,0.1);';
+  newComment.innerHTML = '<strong>you:</strong> ' + comment;
+
+  commentsList.appendChild(newComment);
+  commentInput.value = '';
+
+  if (comment.includes('onerror')) {
+    setTimeout(function() {
+      dramaticCountdown('statPosts', 42);
+      dramaticCountdown('statFollowers', 1204);
+    }, 300);
+  }
+});
+
+</script>
+</body>
+</html>
